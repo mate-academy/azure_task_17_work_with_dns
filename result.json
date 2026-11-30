@@ -2,6 +2,19 @@
   "task": "azure_task_17_work_with_dns",
   "resourceGroup": "mate-azure-task-17",
   "location": "denmarkeast",
+  "webSubnetNsg": {
+    "name": "webservers",
+    "rules": [
+      {
+        "name": "web",
+        "direction": "Inbound",
+        "access": "Allow",
+        "protocol": "Tcp",
+        "destinationPortRanges": ["80", "443", "8080"]
+      }
+    ],
+    "note": "Port 8080 (todo app) is explicitly allowed in the single web rule; jumpbox -> webserver traffic inside the VNet is also permitted by the default AllowVnetInBound rule."
+  },
   "privateDnsZone": {
     "name": "or.nottodo",
     "virtualNetworkLink": {
@@ -26,7 +39,8 @@
       "command": "curl http://todo.or.nottodo:8080/",
       "httpStatus": 200,
       "pageTitle": "Djodolist"
-    }
+    },
+    "retestedAfterNsgUpdate": true
   },
   "validateArtifacts": {
     "script": "scripts/validate-artifacts.ps1",
