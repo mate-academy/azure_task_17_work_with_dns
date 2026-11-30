@@ -1,0 +1,67 @@
+{
+  "task": "azure_task_17_work_with_dns",
+  "resourceGroup": "mate-azure-task-17",
+  "location": "denmarkeast",
+  "webSubnetNsg": {
+    "name": "webservers",
+    "rules": [
+      {
+        "name": "web",
+        "direction": "Inbound",
+        "access": "Allow",
+        "protocol": "Tcp",
+        "destinationPortRanges": ["80", "443", "8080"]
+      }
+    ],
+    "note": "Port 8080 (todo app) is explicitly allowed in the single web rule; jumpbox -> webserver traffic inside the VNet is also permitted by the default AllowVnetInBound rule."
+  },
+  "privateDnsZone": {
+    "name": "or.nottodo",
+    "virtualNetworkLink": {
+      "name": "todoapp-link",
+      "virtualNetwork": "todoapp",
+      "registrationEnabled": true
+    },
+    "records": [
+      { "name": "webserver", "type": "A", "value": "10.20.30.4", "autoRegistered": true },
+      { "name": "jumpbox", "type": "A", "value": "10.20.30.132", "autoRegistered": true },
+      { "name": "todo", "type": "CNAME", "value": "webserver.or.nottodo", "autoRegistered": false }
+    ]
+  },
+  "manualTest": {
+    "sshTarget": "azureuser@matetask1577334654.denmarkeast.cloudapp.azure.com",
+    "sshResult": "connected to host 'jumpbox'",
+    "nslookup": {
+      "command": "nslookup todo.or.nottodo",
+      "result": "todo.or.nottodo canonical name = webserver.or.nottodo -> 10.20.30.4"
+    },
+    "curl": {
+      "command": "curl http://todo.or.nottodo:8080/",
+      "httpStatus": 200,
+      "pageTitle": "Djodolist"
+    },
+    "retestedAfterNsgUpdate": true
+  },
+  "validateArtifacts": {
+    "script": "scripts/validate-artifacts.ps1",
+    "result": "All tests passed",
+    "checks": [
+      "virtual network exists - OK",
+      "virtual network name - OK",
+      "virtual network address space - OK",
+      "2 subnets exist - OK",
+      "webservers subnet - OK",
+      "webservers subnet has NSG attached - OK",
+      "management subnet - OK",
+      "management subnet has NSG attached - OK",
+      "webservers NSG has only 1 rule - OK",
+      "webservers NSG allows HTTP traffic - OK",
+      "management NSG has only 1 rule - OK",
+      "management NSG allows SSH traffic - OK",
+      "DNS zone or.nottodo is created - OK",
+      "virtual network link for DNS zone - OK",
+      "virtual network link for DNS zone has auto-registration enabled - OK",
+      "CNAME DNS record - OK"
+    ]
+  }
+}
