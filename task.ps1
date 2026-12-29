@@ -81,4 +81,23 @@ New-AzVm `
 -PublicIpAddressName $jumpboxVmName
 
 
-# Write your code here  -> 
+# Write your code here  ->
+
+$PrivateDns = New-AzPrivateDnsZone `
+    -Name $privateDnsZoneName `
+    -ResourceGroupName $resourceGroupName
+
+New-AzPrivateDnsVirtualNetworkLink `
+    -Name $privateDnsZoneName `
+    -ResourceGroupName $resourceGroupName `
+    -ZoneName $privateDnsZoneName `
+    -VirtualNetworkId $virtualNetwork.id `
+    -EnableRegistration
+
+New-AzPrivateDnsRecordSet `
+    -Name "todo" `
+    -RecordType CNAME `
+    -ZoneName $privateDnsZoneName `
+    -ResourceGroupName $resourceGroupName `
+    -Ttl 300 `
+    -PrivateDnsRecords (New-AzPrivateDnsRecordConfig -Cname "$webVmName.$privateDnsZoneName")
